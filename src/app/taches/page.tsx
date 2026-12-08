@@ -1,4 +1,4 @@
-import { desc } from "drizzle-orm";
+import { desc, eq } from "drizzle-orm";
 import { revalidatePath } from "next/cache";
 import { db } from "@/db";
 import { tasks } from "@/db/schema";
@@ -13,6 +13,16 @@ async function ajouterTache(formData: FormData) {
   if (!titre || titre.length > 200) return;
 
   await db.insert(tasks).values({ title: titre });
+  revalidatePath("/taches");
+}
+
+async function supprimerTache(formData: FormData) {
+  "use server";
+
+  const id = Number(formData.get("id"));
+  if (!Number.isInteger(id) || id < 1) return;
+
+  await db.delete(tasks).where(eq(tasks.id, id));
   revalidatePath("/taches");
 }
 
@@ -44,6 +54,12 @@ export default async function PageTaches() {
           {taches.map((tache) => (
             <li className="task-item" key={tache.id}>
               {tache.title}
+              <form action={supprimerTache}>
+                <input type="hidden" name="id" value={tache.id} />
+                <button className="btn btn-danger" type="submit">
+                  Supprimer
+                </button>
+              </form>
             </li>
           ))}
         </ul>
