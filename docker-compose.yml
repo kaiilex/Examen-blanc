@@ -11,10 +11,21 @@ services:
     volumes:
       - pgdata:/var/lib/postgresql/data
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-app} -d ${POSTGRES_DB:-appdb}"]
+      test:
+        [
+          "CMD-SHELL",
+          "pg_isready -U ${POSTGRES_USER:-app} -d ${POSTGRES_DB:-appdb}",
+        ]
       interval: 5s
       timeout: 3s
       retries: 10
+
+    #pour changer le nom de la database
+    #docker compose exec db psql -U app -d postgres
+    #puis
+    #ALTER DATABASE appdb RENAME TO ddatabase;
+    #pour change le mdp
+    #\password app
 
   app:
     build:
