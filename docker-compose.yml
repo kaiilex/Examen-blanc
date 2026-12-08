@@ -20,12 +20,18 @@ services:
       timeout: 3s
       retries: 10
 
-    #pour changer le nom de la database
+    #pour changer le nom de la database d'abord arreter l'app docker compose stop app
     #docker compose exec db psql -U app -d postgres
     #puis
     #ALTER DATABASE appdb RENAME TO ddatabase;
     #pour change le mdp
     #\password app
+    #changer le user
+    #CREATE ROLE demo_admin_renommage WITH LOGIN SUPERUSER;
+    #\c postgres demo_admin_renommage
+    #ALTER ROLE app RENAME TO aalex;
+    #\c postgres aalex
+    #DROP ROLE demo_admin_renommage;
 
   app:
     build:
@@ -41,6 +47,16 @@ services:
       DATABASE_URL: postgresql://${POSTGRES_USER:-app}:${POSTGRES_PASSWORD:-app_secret}@db:5432/${POSTGRES_DB:-appdb}
     ports:
       - "3000:3000"
+
+  adminer:
+    image: adminer
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      ADMINER_DEFAULT_SERVER: db
+    ports:
+      - "127.0.0.1:8080:8080"
 
 volumes:
   pgdata:

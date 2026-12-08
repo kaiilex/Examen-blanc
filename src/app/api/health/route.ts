@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { sql } from "drizzle-orm";
-import { getDb } from "@/db";
+import { db } from "@/db";
 
 export const dynamic = "force-dynamic";
 
@@ -8,7 +8,6 @@ export async function GET() {
   const version = process.env.APP_VERSION ?? "local-dev";
 
   try {
-    const db = getDb();
     await db.execute(sql`SELECT 1`);
     return NextResponse.json(
       {

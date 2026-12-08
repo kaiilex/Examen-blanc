@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { eq } from "drizzle-orm";
-import { getDb } from "@/db";
+import { db } from "@/db";
 import { tasks } from "@/db/schema";
 
 export async function PATCH(
@@ -22,7 +22,6 @@ export async function PATCH(
       );
     }
 
-    const db = getDb();
     const [updated] = await db
       .update(tasks)
       .set({ completed: body.completed })
@@ -54,11 +53,7 @@ export async function DELETE(
       return NextResponse.json({ error: "Invalid task ID" }, { status: 400 });
     }
 
-    const db = getDb();
-    const [deleted] = await db
-      .delete(tasks)
-      .where(eq(tasks.id, taskId))
-      .returning();
+    const [deleted] = await db.delete(tasks).where(eq(tasks.id, taskId)).returning();
 
     if (!deleted) {
       return NextResponse.json({ error: "Task not found" }, { status: 404 });
