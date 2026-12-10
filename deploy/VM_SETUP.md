@@ -92,7 +92,19 @@ Dans **Settings → Secrets and variables → Actions → New repository secret*
 | `VM_HOST` | `203.0.113.42` ou `vm-etudiant.ecam.be` |
 | `VM_USER` | `deploy` |
 | `VM_SSH_KEY` | Contenu complet de la clé privée `gha_deploy` |
-| `VM_SSH_PORT` | `22` (optionnel) |
-| `VM_APP_DIR` | `/opt/ecam-demo` |
+| `VM_SSH_PORT` | Port SSH externe de votre VM, par défaut `22` |
+| `VM_SSH_FINGERPRINT` | Empreinte SHA256 de la clé SSH du serveur |
+| `VM_APP_DIR` | Dossier qui contient le fichier Compose réellement utilisé, par exemple `/opt/ecam-demo` |
 
-Activez enfin le déclencheur `push` dans `.github/workflows/02-ci-cd-ssh.yml` et poussez un commit sur `main` !
+Récupérez l’empreinte sur la VM depuis une session SSH déjà vérifiée :
+
+```bash
+ssh-keygen -lf /etc/ssh/ssh_host_ed25519_key.pub -E sha256 | awk '{print $2}'
+```
+
+Vérifiez le dossier de l’application avec `docker compose ls` et que le compte
+SSH utilisé par GitHub Actions peut exécuter Docker et télécharger l’image GHCR.
+Le workflow déploie le service `app` du projet Compose `ecam-demo`.
+
+Poussez un commit sur `main` pour lancer `02-ci-cd-ssh.yml` automatiquement.
+`01-ci-build.yml` reste disponible en déclenchement manuel.

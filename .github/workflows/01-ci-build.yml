@@ -1,8 +1,10 @@
 name: "Phase 1 — CI Build & Push GHCR"
 
 on:
-  push:
-    branches: ["main"]
+  #push :
+  #  branches: ["main"]
+
+  # Phase 1 à lancer depuis l’onglet Actions. Le push est géré par la phase 2.
   workflow_dispatch:
 
 env:
