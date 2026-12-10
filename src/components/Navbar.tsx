@@ -18,6 +18,12 @@ export function Navbar() {
         >
           Tâches
         </Link>
+        <Link
+          href="/test00"
+          aria-current={pathname === "/test00" ? "page" : undefined}
+        >
+          Test 00
+        </Link>
       </nav>
     </header>
   );
