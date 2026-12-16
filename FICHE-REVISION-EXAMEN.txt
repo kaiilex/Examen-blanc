@@ -1,0 +1,220 @@
+FICHE DE RÉVISION — EXAMEN WEB, « MA BIBLIOTHÈQUE »
+
+Pour t'entraîner, réponds à chaque question à voix haute avant de lire la
+réponse. Exécute les commandes du projet depuis le dossier demo-app.
+
+1. COMPRENDRE LE SUJET
+
+Q1. Que veut dire CRUD ?
+    Create, Read, Update, Delete. Ici, ajouter un livre, lire la liste et la
+    fiche, modifier le livre, puis le supprimer.
+
+Q2. Quelle table et quelles colonnes faut-il ?
+    books contient id (entier auto-incrémenté, clé primaire), title et author
+    (textes courts), summary (texte long) et createdAt (date et heure d'ajout).
+    Les cinq champs sont obligatoires. La base fournit id et createdAt.
+    En Drizzle, pense à serial().primaryKey(), text().notNull() et
+    timestamp(...).defaultNow().notNull(). La colonne SQL peut s'appeler
+    created_at et la propriété TypeScript createdAt.
+
+Q3. Quelles pages créer dans l'App Router ?
+    /                 src/app/page.tsx
+      Liste du plus récent au plus ancien, titre cliquable, auteur, date,
+      extrait du résumé et lien pour ajouter un livre.
+    /books/new        src/app/books/new/page.tsx
+      Formulaire vide, puis retour à la liste ou à la fiche après création.
+    /books/[id]       src/app/books/[id]/page.tsx
+      Fiche complète avec le résumé entier, lien Modifier et formulaire Supprimer.
+    /books/[id]/edit  src/app/books/[id]/edit/page.tsx
+      Formulaire prérempli, puis redirection après l'enregistrement.
+
+2. DRIZZLE ET POSTGRESQL
+
+Q4. Quelle est la différence entre le schéma et la migration ?
+    src/db/schema.ts décrit les tables en TypeScript. Les migrations SQL dans
+    drizzle/ créent ou modifient ces tables dans PostgreSQL. Ajouter une colonne
+    demande une migration. Changer le titre d'un livre demande un UPDATE.
+
+Q5. Quelles commandes utiliser après avoir changé le schéma dans demo-app ?
+    npm run db:generate
+    docker compose up --build
+    La première génère le SQL. Le conteneur app applique les migrations
+    au démarrage avant de lancer Next.js, via docker-entrypoint.sh.
+    Vérifie et versionne le SQL généré et les métadonnées dans drizzle/.
+
+Q6. Quelles méthodes Drizzle utiliser ?
+    Liste       db.select().from(books).orderBy(desc(books.createdAt))
+    Fiche       db.select().from(books).where(eq(books.id, id)).limit(1)
+    Création    db.insert(books).values({ title, author, summary })
+    Édition     db.update(books).set({ title, author, summary })
+                  .where(eq(books.id, id))
+    Suppression db.delete(books).where(eq(books.id, id))
+    Importe eq et desc de drizzle-orm. Exécute les requêtes avec await.
+    Le sujet impose ces méthodes et interdit db.query. Le filtre where
+    cible le bon livre pour la modification et la suppression.
+
+Q7. Comment lire l'id dans /books/42 ?
+    Dans Next.js 15, type params en Promise<{ id: string }> dans les props
+    d'une page async. Lis const { id } = await params, puis Number(id).
+    Vérifie que le résultat est un entier positif. Un id invalide ou un
+    livre introuvable peut être traité avec notFound() de next/navigation.
+    Docs Next.js 15 — https://nextjs.org/docs/15/app/api-reference/file-conventions/page
+
+Q8. Pourquoi une requête peut-elle échouer alors que schema.ts est correct ?
+    Si la table ou la colonne manque, vérifie la migration générée,
+    les logs au démarrage et le nom de la base ciblée par DATABASE_URL.
+    La définition TypeScript et la structure SQL doivent correspondre.
+
+3. SERVER ACTIONS ET FORMULAIRES
+
+Q9. Où mettre les lectures et les écritures ?
+    Lis avec Drizzle dans des pages serveur async. Crée, modifie et supprime
+    dans des Server Actions async marquées "use server".
+    Formulaire → Server Action → Drizzle → SQL → PostgreSQL.
+    src/app/taches/page.tsx montre déjà ce parcours pour l'ajout et la suppression.
+    Le sujet interdit "use client", les hooks React et onClick/onChange.
+
+Q10. Comment récupérer les valeurs saisies sans hook ?
+     Passe la fonction à <form action={action}>. Elle reçoit un FormData.
+     <input name="title"> correspond à formData.get("title").
+     Même principe pour author et summary. Vérifie le type avant trim().
+     Ajoute required aux champs demandés. Utilise <textarea> pour le résumé.
+
+Q11. Comment réutiliser le formulaire pour créer et modifier ?
+     Place un seul BookForm dans src/components/. Passe-lui l'action à
+     appeler et les valeurs initiales. Utilise defaultValue pour préremplir
+     les champs en édition. Réutilise aussi un autre composant, par exemple
+     BookMeta pour l'auteur et la date dans la liste et la fiche.
+
+Q12. Comment supprimer le bon livre ?
+     Place un bouton type="submit" dans un formulaire relié à la Server
+     Action. Passe l'id avec un champ caché name="id", puis vérifie cet id
+     côté serveur et utilise where(eq(books.id, id)). Une modification ou
+     une suppression via GET est éliminatoire.
+
+Q13. Dans quel ordre écrire, invalider et rediriger ?
+     Attends l'écriture avec await. Invalide ensuite les pages touchées
+     avec revalidatePath de next/cache, puis appelle redirect de
+     next/navigation. Après une édition, invalide au minimum la liste
+     ("/") et la fiche ("/books/" + id). Après une création ou suppression,
+     pense à la liste. Une Server Action s'occupe de l'écriture.
+     Docs Next.js 15 — https://nextjs.org/docs/15/app/api-reference/functions/revalidatePath
+
+Q14. Faut-il une API REST pour ce sujet ?
+     Les pages serveur lisent directement PostgreSQL avec Drizzle et les
+     formulaires appellent les Server Actions. Dans l'API de la démo, GET
+     lit, POST crée, PATCH modifie et DELETE supprime. Son PATCH change
+     seulement completed sur une tâche.
+
+4. HTML, TAILWIND ET PRETTIER
+
+Q15. Quelles balises utiliser ?
+     <header> et <nav> pour la navigation, <main> et un <h1> par page.
+     <ul>/<li> pour la liste, <article> pour la fiche. Associe chaque
+     <label htmlFor="title"> à un champ id="title". Le name sert à FormData.
+     Utilise <Link> pour naviguer et <button type="submit"> pour une action.
+
+Q16. Comment mettre Tailwind 4 en place dans cette base ?
+     npm install -D tailwindcss@4 @tailwindcss/postcss@4 postcss
+     Dans postcss.config.mjs à la racine, configure le plugin PostCSS avec
+       export default { plugins: { "@tailwindcss/postcss": {} } };
+     Dans src/app/globals.css, importe Tailwind avec @import "tailwindcss";
+     Le layout importe déjà globals.css. Mets les classes utilitaires dans
+     className, par exemple "rounded-lg border p-4" pour une fiche.
+     Pour le sujet blanc, retire les classes CSS maison du projet rendu.
+     Guide officiel — https://tailwindcss.com/docs/installation/framework-guides/nextjs
+
+Q17. Comment vérifier le formatage ?
+     npm install -D prettier                 (si absent)
+     npx prettier --write chemin/du/fichier  (formate le fichier ciblé)
+     npx prettier --check .                  (contrôle avant la remise)
+     Dans le barème du sujet blanc, un échec retire les 4 points de qualité
+     du code. Un composant client ou un hook retire les 4 points de B.
+
+5. SECRETS, DOCKER ET VM
+
+Q18. Que mettre dans .env et dans .env.example ?
+     .env contient les valeurs locales et reste ignoré par Git. Fournis un
+     .env.example versionné avec les variables attendues et des valeurs
+     fictives. Garde DATABASE_URL côté serveur, sans préfixe NEXT_PUBLIC_.
+     Évite aussi tout mot de passe réel dans Compose ou drizzle.config.ts.
+     Contrôles Git depuis la racine du dépôt
+       git status --short
+       git check-ignore .env
+       git ls-files -- .env
+       git log --all -- .env
+     Les deux dernières commandes doivent rester vides. Un secret déjà
+     commité peut rester dans l'historique après un changement de .gitignore.
+
+Q19. Comment éviter d'exposer PostgreSQL ?
+     Dans docker-compose.yml, retire ports du service db si seul le réseau
+     Docker doit y accéder, ou publie "127.0.0.1:5432:5432" pour un accès
+     depuis la machine hôte. "5432:5432" expose la base sur toutes les
+     interfaces et est éliminatoire. App et Adminer utilisent le nom db
+     sur le réseau Compose, même sans publication de ce port.
+
+Q20. Comment éviter l'injection SQL et l'insertion de HTML arbitraire ?
+     Passe les données à .values(), .set() et eq() pour que Drizzle les
+     paramètre. Évite sql.raw et la concaténation de chaînes SQL. Affiche
+     le résumé comme texte avec {book.summary}, sans dangerouslySetInnerHTML.
+
+Q21. Que faire si la liste tente de lire PostgreSQL au build Docker ?
+     Dans cette base Next.js 15, reprends
+       export const dynamic = "force-dynamic";
+     sur les pages qui interrogent la base, comme dans la page Tâches.
+     Exécute les requêtes dans la fonction de page ou la Server Action.
+     Le Dockerfile compile l'application avant son démarrage avec la base.
+
+Q22. Comment lancer et diagnostiquer l'application sur la VM Linux ?
+     Depuis le dossier du projet sur la VM, au premier démarrage seulement,
+     crée .env avec cp .env.example .env, puis complète les valeurs.
+       docker compose up --build -d
+       docker compose ps
+       docker compose logs --tail=80 app db
+       curl -fsS http://127.0.0.1:3000/api/health
+     Depuis app, l'hôte PostgreSQL est db. Depuis le poste hôte, localhost
+     fonctionne si le port est publié sur la boucle locale. Ouvre ensuite
+     l'application dans le navigateur à l'adresse de la VM.
+
+Q23. Que vérifie /api/health ?
+     La démo exécute SELECT 1 dans PostgreSQL. Next.js renvoie 200 et
+     status "ok" si la base répond, 503 en cas d'échec. Teste aussi le CRUD
+     dans le navigateur pour vérifier les tables et les écritures.
+
+Q24. Où est stockée la base ? Que se passe-t-il si je change POSTGRES_DB ?
+     PostgreSQL stocke ses données dans le volume pgdata. POSTGRES_DB
+     configure le nom utilisé à l'initialisation d'un volume neuf.
+     Modifier .env seul laisse le nom d'une base existante inchangé.
+     Le nom effectif reste à vérifier sur la machine qui héberge la base.
+
+Q25. Que font le Dockerfile, GHCR et les deux workflows de demo-app ?
+     Le Dockerfile installe les dépendances, compile Next.js et prépare
+     une image d'exécution. GHCR stocke cette image.
+     01-ci-build.yml se lance manuellement pour construire et publier.
+     02-ci-cd-ssh.yml, sur push de main, construit et publie aussi, puis
+     demande à la VM par SSH de télécharger et démarrer l'image.
+     Le sujet blanc demande une application accessible sur la VM avec
+     Docker Compose et les derniers commits sur Git, sans exiger GHCR ou CI/CD.
+
+6. CONTRÔLE AVANT REMISE
+
+Q26. Quels points du projet de démo adapter au sujet ?
+     Navbar.tsx contient "use client" et usePathname. Remplace-la par une
+     navigation serveur avec Link. La démo utilise encore des classes dans
+     globals.css, et Tailwind et Prettier sont à installer. Vérifie les
+     anciens noms tasks, taches et test00 dans le code rendu, et l'exposition
+     du port 5432. Préserve l'historique des migrations appliquées.
+
+Q27. Quel test final prouve que le projet fonctionne ?
+     Lance Docker, ajoute deux livres et vérifie leur ordre dans la liste.
+     Ouvre une fiche. Vérifie que Modifier préremplit les champs. Enregistre
+     un changement et vérifie la liste et la fiche. Supprime un seul livre.
+     Recommence le test sur la VM. Lance Prettier, vérifie Git et pousse
+     les derniers commits après contrôle des fichiers à remettre.
+
+Q28. Quelles vérifications sont prioritaires ?
+     Le sujet blanc élimine un projet qui échoue au build, au démarrage ou
+     à la lecture/écriture en base. Les erreurs de sécurité vues aux Q12
+     et Q18 à Q20 sont également éliminatoires.
+     Barème /20 — CRUD 6, composants et Tailwind 4, qualité 4,
+     HTML sémantique 3, base de données 3.
