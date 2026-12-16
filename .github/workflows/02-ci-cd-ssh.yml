@@ -36,8 +36,9 @@ jobs:
           npm run lint
           npm run typecheck
 
-      - name: Activer Docker Buildx
-        uses: docker/setup-buildx-action@v3
+      # Utilise le BuildKit intégré à Docker après les erreurs 429 de Docker Hub.
+      # - name: Activer Docker Buildx
+      #   uses: docker/setup-buildx-action@v3
 
       - name: Authentification GHCR
         uses: docker/login-action@v3
@@ -64,8 +65,9 @@ jobs:
           labels: ${{ steps.img_meta.outputs.labels }}
           build-args: |
             APP_VERSION=${{ github.sha }}
-          cache-from: type=gha
-          cache-to: type=gha,mode=max
+          # Cache GitHub Actions désactivé pour ce test avec le builder par défaut.
+          # cache-from: type=gha
+          # cache-to: type=gha,mode=max
 
   deploy-vm:
     needs: build-and-push
