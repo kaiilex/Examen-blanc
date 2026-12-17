@@ -8,6 +8,41 @@
       "when": 1796400931168,
       "tag": "0000_tough_otto_octavius",
       "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1797460999134,
+      "tag": "0001_smiling_rachel_grey",
+      "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1797462450013,
+      "tag": "0002_cloudy_jackpot",
+      "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "7",
+      "when": 1797463722070,
+      "tag": "0003_slippery_white_tiger",
+      "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1797464485787,
+      "tag": "0004_new_vulcan",
+      "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "7",
+      "when": 1797466309317,
+      "tag": "0005_useful_newton_destine",
+      "breakpoints": true
     }
   ]
 }
