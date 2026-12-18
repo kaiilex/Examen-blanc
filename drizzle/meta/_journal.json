@@ -43,6 +43,13 @@
       "when": 1797466309317,
       "tag": "0005_useful_newton_destine",
       "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "7",
+      "when": 1797500346268,
+      "tag": "0006_modern_arclight",
+      "breakpoints": true
     }
   ]
 }
