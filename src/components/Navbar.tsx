@@ -11,6 +11,10 @@ export function Navbar() {
         <Link href="/test00">Test 00</Link>
 
         <Link href="/examen_blanc">Examen blanc</Link>
+
+        <Link href="/listings">Annonces</Link>
+
+        <Link href="/listings/new">Nouvelle annonce</Link>
       </nav>
     </header>
   );
