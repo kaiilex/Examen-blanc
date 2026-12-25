@@ -1,0 +1,1 @@
+ALTER TABLE "books" ALTER COLUMN "summary" SET NOT NULL;

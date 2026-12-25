@@ -22,13 +22,3 @@ export const books = pgTable("books", {
     .defaultNow()
     .notNull(),
 });
-
-export const annonces = pgTable("annonces", {
-  id: serial("id").primaryKey(),
-  titre: text("title").notNull(),
-  prix: text("prix").notNull(),
-  résumé: text("summary").notNull(),
-  createdAt: timestamp("created_at", { withTimezone: true })
-    .defaultNow()
-    .notNull(),
-});
